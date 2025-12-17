@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ULTRA-MACRO | Precision Kitchen LKR</title>
+    <style>
+        :root { --accent: #00ff88; --dark: #121212; --glass: rgba(255,255,255,0.95); --primary: #2c3e50; }
+        body { margin: 0; font-family: 'Inter', sans-serif; background: url('https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1600&q=80') fixed center; background-size: cover; }
+        .blur-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; backdrop-filter: blur(12px); z-index: -1; background: rgba(0,0,0,0.2); }
+        
+        header { background: white; padding: 15px 8%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: sticky; top:0; z-index: 100; }
+        .logo { font-weight: 900; font-size: 1.4rem; }
+        
+        .container { display: grid; grid-template-columns: 1fr 350px; gap: 30px; padding: 40px 8%; max-width: 1400px; margin: auto; }
+        .menu-section { background: var(--glass); padding: 30px; border-radius: 15px; margin-bottom: 30px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+        .card { background: white; border-radius: 10px; overflow: hidden; border: 1px solid #eee; display: flex; flex-direction: column; transition: 0.3s; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .card-img { width: 100%; height: 140px; object-fit: cover; background: #eee; }
+        
+        .dash { background: var(--primary); color: white; padding: 30px; border-radius: 15px; height: fit-content; position: sticky; top: 100px; }
+        .btn-order { width: 100%; background: var(--accent); color: black; border: none; padding: 15px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 20px; font-size: 1rem; }
+
+        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1000; overflow-y: auto; padding: 40px; }
+        .modal-content { background: white; max-width: 600px; margin: auto; padding: 40px; border-radius: 15px; color: #333; }
+        
+        .payment-opt { border: 2px solid #eee; padding: 20px; border-radius: 10px; margin-bottom: 15px; cursor: pointer; display: flex; align-items: center; gap: 15px; transition: 0.2s; }
+        .payment-opt:hover { border-color: var(--accent); background: #f0fff4; }
+        
+        input, select, textarea { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; font-size: 1rem; }
+        .step-title { border-bottom: 3px solid var(--accent); padding-bottom: 10px; margin-bottom: 20px; font-weight: 800; }
+    </style>
+</head>
+<body>
+
+<div class="blur-bg"></div>
+
+<header>
+    <div class="logo">ULTRA-MACRO <span style="color:var(--accent)">LKR</span></div>
+    <button onclick="openAdmin()" style="border:none; cursor:pointer; background:#eee; padding:8px 15px; border-radius:5px;">Admin Management</button>
+</header>
+
+<div class="container" id="main-view">
+    <div class="menu-area">
+        <div class="menu-section"><h3>🔥 Hot Protein Meals</h3><div id="section-hot" class="grid"></div></div>
+        <div class="menu-section"><h3>🥤 Smoothies & Nuts</h3><div id="section-smoothie" class="grid"></div></div>
+        <div class="menu-section"><h3>🥦 Veggie Vitamins</h3><div id="section-veggie" class="grid"></div></div>
+    </div>
+
+    <div class="dash">
+        <h2 style="margin:0">Order Summary</h2>
+        <div style="font-size:2.5rem; color:var(--accent); font-weight:900;" id="total-cal">0</div>
+        <p style="font-size:0.8rem; opacity:0.7; margin-top: -5px;">TOTAL CALORIES</p>
+        
+        <div style="display:flex; justify-content:space-between;"><span>Protein</span><span id="total-prot">0g</span></div>
+        <div style="background:rgba(255,255,255,0.1); height:8px; border-radius:4px; margin: 10px 0;"><div id="bar-prot" style="background:var(--accent); height:100%; width:0%;"></div></div>
+        
+        <h3 style="margin-top:20px;">Rs. <span id="total-price">0.00</span></h3>
+        <div id="receipt" style="font-size:0.8rem; max-height:100px; overflow-y:auto; border-top:1px solid rgba(255,255,255,0.1); padding-top:10px; margin-bottom:15px; line-height: 1.5;">Empty...</div>
+        
+        <button class="btn-order" onclick="startCheckout()">ORDER NOW</button>
+    </div>
+</div>
+
+<div id="checkout-payment" class="overlay">
+    <div class="modal-content">
+        <h2 class="step-title">Payment Method</h2>
+        <div class="payment-opt" onclick="setPayment('Card Payment')">
+            <span style="font-size:24px;">💳</span>
+            <div><strong>Card Payment</strong><br><small>Visa / Mastercard / AMEX</small></div>
+        </div>
+        <div class="payment-opt" onclick="setPayment('Cash on Delivery')">
+            <span style="font-size:24px;">🚚</span>
+            <div><strong>Cash on Delivery (COD)</strong><br><small>Pay Rs. 200 fee + Food at your door</small></div>
+        </div>
+        <button onclick="closeOverlay('checkout-payment')" style="background:none; border:none; color:#888; cursor:pointer; width: 100%; margin-top: 10px;">Cancel Order</button>
+    </div>
+</div>
+
+<div id="checkout-delivery" class="overlay">
+    <div class="modal-content">
+        <h2 class="step-title">Delivery Info (Sri Lanka)</h2>
+        <input type="text" id="cust-name" placeholder="Full Name">
+        <input type="text" id="cust-phone" placeholder="WhatsApp Number (e.g. 07XXXXXXXX)">
+        
+        <select id="cust-district">
+            <option value="" disabled selected>Select Your District</option>
+            <option value="Colombo">Colombo</option><option value="Gampaha">Gampaha</option><option value="Kalutara">Kalutara</option>
+            <option value="Kandy">Kandy</option><option value="Matale">Matale</option><option value="Nuwara Eliya">Nuwara Eliya</option>
+            <option value="Galle">Galle</option><option value="Matara">Matara</option><option value="Hambantota">Hambantota</option>
+            <option value="Jaffna">Jaffna</option><option value="Kilinochchi">Kilinochchi</option><option value="Mannar">Mannar</option>
+            <option value="Vavuniya">Vavuniya</option><option value="Mullaitivu">Mullaitivu</option><option value="Batticaloa">Batticaloa</option>
+            <option value="Ampara">Ampara</option><option value="Trincomalee">Trincomalee</option><option value="Kurunegala">Kurunegala</option>
+            <option value="Puttalam">Puttalam</option><option value="Anuradhapura">Anuradhapura</option><option value="Polonnaruwa">Polonnaruwa</option>
+            <option value="Badulla">Badulla</option><option value="Moneragala">Moneragala</option><option value="Ratnapura">Ratnapura</option><option value="Kegalle">Kegalle</option>
+        </select>
+        
+        <textarea id="cust-address" placeholder="Exact Delivery Address" rows="2"></textarea>
+        <textarea id="cust-note" placeholder="Special Instructions (e.g. No salt, extra boiled chicken, etc.)" rows="2"></textarea>
+        
+        <div style="background:#f4f4f4; padding:15px; border-radius:8px; margin-top:10px;">
+            <div style="display:flex; justify-content:space-between;"><span>Items Total:</span><span id="bill-food">Rs. 0</span></div>
+            <div style="display:flex; justify-content:space-between; color:#2196F3; font-weight: bold;"><span>Delivery:</span><span>Rs. 200.00</span></div>
+            <hr>
+            <div style="display:flex; justify-content:space-between; font-weight:900; font-size:1.3rem;"><span>TOTAL:</span><span id="bill-final" style="color:#2E7D32;">Rs. 0</span></div>
+        </div>
+
+        <button class="btn-order" onclick="confirmAndSendWhatsApp()">CONFIRM & SEND VIA WHATSAPP</button>
+        <button onclick="closeOverlay('checkout-delivery')" style="background:none; border:none; margin-top:15px; cursor:pointer; color: #888;">Go Back</button>
+    </div>
+</div>
+
+<div id="admin-modal" class="overlay">
+    <div class="modal-content" style="max-width:1000px;">
+        <div style="display:flex; justify-content:space-between; align-items: center;">
+            <h2 style="margin:0">Admin Inventory</h2>
+            <button onclick="saveAdmin()" style="background:#000; color:white; padding:12px 25px; border-radius: 5px; cursor: pointer;">Save & Refresh</button>
+        </div>
+        <table style="width:100%; border-collapse:collapse; font-size:0.85rem; margin-top: 20px;">
+            <thead style="background: #f4f4f4;"><tr><th style="padding:10px;">Image</th><th>Category</th><th>Name</th><th>Price (Rs.)</th><th>P / C</th><th>Action</th></tr></thead>
+            <tbody id="admin-body"></tbody>
+        </table>
+        <button onclick="addNew()" style="margin-top:20px; padding: 10px; cursor: pointer;">+ Add New Item</button>
+        <button onclick="closeOverlay('admin-modal')" style="background:none; border:none; color:red; margin-top:10px; cursor: pointer; float: right;">Exit</button>
+    </div>
+</div>
+
+<script>
+    // --- UPDATED BUSINESS PHONE ---
+    const BUSINESS_PHONE = "94717642442"; 
+
+    let inventory = JSON.parse(localStorage.getItem('gymMenuData')) || [
+        { category: "hot", name: "Grilled Chicken", price: 1250, protein: 32, calories: 250, img: "" },
+        { category: "smoothie", name: "Whey Nut Shake", price: 850, protein: 25, calories: 420, img: "" }
+    ];
+
+    let cart = { cal: 0, prot: 0, price: 0, items: [] };
+    let selectedPayment = "";
+
+    function renderMenu() {
+        const sections = { hot: 'section-hot', smoothie: 'section-smoothie', veggie: 'section-veggie' };
+        Object.values(sections).forEach(id => document.getElementById(id).innerHTML = '');
+        inventory.forEach((item, i) => {
+            const container = document.getElementById(sections[item.category]);
+            if(container) {
+                container.innerHTML += `
+                    <div class="card">
+                        <img src="${item.img || 'https://via.placeholder.com/200?text=Upload+Image'}" class="card-img">
+                        <div style="padding:15px;">
+                            <strong style="font-size: 1.1rem;">${item.name}</strong><br>
+                            <small style="color: #666;">${item.protein}g Protein | ${item.calories} Cal</small>
+                            <div style="color:var(--primary); font-weight:900; margin:12px 0; font-size: 1.1rem;">Rs. ${item.price.toLocaleString()}</div>
+                            <div style="display:flex; align-items: center; gap: 8px;">
+                                <input type="number" id="qty-${i}" value="1" style="width:50px; margin: 0;">
+                                <button class="btn-order" style="padding:8px; margin:0;" onclick="addToCart(${i})">Add</button>
+                            </div>
+                        </div>
+                    </div>`;
+            }
+        });
+    }
+
+    function addToCart(i) {
+        const qty = parseFloat(document.getElementById(`qty-${i}`).value);
+        if(qty <= 0) return;
+        const item = inventory[i];
+        cart.cal += (item.calories * qty);
+        cart.prot += (item.protein * qty);
+        cart.price += (item.price * qty);
+        cart.items.push(`${qty}x ${item.name}`);
+        document.getElementById('total-cal').innerText = Math.round(cart.cal);
+        document.getElementById('total-prot').innerText = Math.round(cart.prot) + 'g';
+        document.getElementById('total-price').innerText = cart.price.toLocaleString();
+        document.getElementById('bar-prot').style.width = Math.min(cart.prot, 100) + '%';
+        document.getElementById('receipt').innerHTML = cart.items.join('<br>');
+    }
+
+    function startCheckout() {
+        if(cart.price === 0) return alert("Your plate is empty!");
+        document.getElementById('checkout-payment').style.display = 'block';
+    }
+
+    function setPayment(method) {
+        selectedPayment = method;
+        closeOverlay('checkout-payment');
+        document.getElementById('checkout-delivery').style.display = 'block';
+        document.getElementById('bill-food').innerText = "Rs. " + cart.price.toLocaleString();
+        document.getElementById('bill-final').innerText = "Rs. " + (cart.price + 200).toLocaleString();
+    }
+
+    function confirmAndSendWhatsApp() {
+        const name = document.getElementById('cust-name').value;
+        const phone = document.getElementById('cust-phone').value;
+        const district = document.getElementById('cust-district').value;
+        const address = document.getElementById('cust-address').value;
+        const note = document.getElementById('cust-note').value || "No special requests";
+
+        if(!name || !phone || !address || !district) return alert("Please fill in all delivery details!");
+
+        let message = `*✅ NEW FITNESS ORDER RECEIVED ✅*\n\n`;
+        message += `*Customer:* ${name}\n`;
+        message += `*Phone:* ${phone}\n`;
+        message += `*Payment:* ${selectedPayment}\n\n`;
+        message += `*--- Order Items ---*\n`;
+        cart.items.forEach(item => { message += `• ${item}\n`; });
+        message += `\n*--- Nutrition Data ---*\n`;
+        message += `🔥 Total Calories: ${Math.round(cart.cal)} kcal\n`;
+        message += `💪 Total Protein: ${Math.round(cart.prot)}g\n\n`;
+        message += `*--- Bill Summary ---*\n`;
+        message += `Food Total: Rs. ${cart.price.toLocaleString()}\n`;
+        message += `Delivery Fee: Rs. 200.00\n`;
+        message += `*TOTAL PAYABLE: Rs. ${(cart.price + 200).toLocaleString()}*\n\n`;
+        message += `*--- Special Request ---*\n${note}\n\n`;
+        message += `*--- Delivery Location ---*\n${address},\n${district}, Sri Lanka`;
+
+        const encodedMsg = encodeURIComponent(message);
+        window.open(`https://wa.me/${BUSINESS_PHONE}?text=${encodedMsg}`, '_blank');
+        
+        alert("Thank you! Opening WhatsApp to send your order details...");
+        location.reload();
+    }
+
+    function closeOverlay(id) { document.getElementById(id).style.display = 'none'; }
+
+    // --- ADMIN LOGIC ---
+    function openAdmin() { if(prompt("Password:") === "gym123") { document.getElementById('admin-modal').style.display = 'block'; renderAdmin(); } }
+    
+    function renderAdmin() {
+        const body = document.getElementById('admin-body'); body.innerHTML = '';
+        inventory.forEach((item, i) => {
+            body.innerHTML += `<tr>
+                <td style="padding:10px;"><input type="file" onchange="upImg(event,${i})" style="font-size:10px;"></td>
+                <td><select onchange="inventory[${i}].category=this.value"><option value="hot" ${item.category=='hot'?'selected':''}>Hot</option><option value="smoothie" ${item.category=='smoothie'?'selected':''}>Shake</option><option value="veggie" ${item.category=='veggie'?'selected':''}>Veg</option></select></td>
+                <td><input type="text" value="${item.name}" onchange="inventory[${i}].name=this.value"></td>
+                <td><input type="number" value="${item.price}" onchange="inventory[${i}].price=parseFloat(this.value)"></td>
+                <td><input type="number" value="${item.protein}" placeholder="P" onchange="inventory[${i}].protein=parseFloat(this.value)" style="width:40px;"> <input type="number" value="${item.calories}" placeholder="C" onchange="inventory[${i}].calories=parseFloat(this.value)" style="width:40px;"></td>
+                <td><button onclick="inventory.splice(${i},1); renderAdmin()" style="background:red; color:white; border:none; padding:5px; border-radius:3px;">X</button></td>
+            </tr>`;
+        });
+    }
+
+    function upImg(e, i) { 
+        const reader = new FileReader(); 
+        reader.onload = () => { inventory[i].img = reader.result; renderAdmin(); }; 
+        if(e.target.files[0]) reader.readAsDataURL(e.target.files[0]); 
+    }
+
+    function addNew() { inventory.push({category:"hot", name:"New Item", price:0, protein:0, calories:0, img:""}); renderAdmin(); }
+    
+    function saveAdmin() { 
+        localStorage.setItem('gymMenuData', JSON.stringify(inventory)); 
+        alert("Inventory Updated Permanently!");
+        location.reload(); 
+    }
+
+    renderMenu();
+</script>
+</body>
+</html>
